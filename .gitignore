@@ -28,3 +28,5 @@ pnpm-debug.log*
 
 # Referencia de Stitch: solo local (contiene los nombres reales originales)
 design/
+.vercel
+.env*

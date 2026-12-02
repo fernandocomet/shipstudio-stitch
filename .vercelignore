@@ -7,3 +7,5 @@ node_modules/
 .claude/
 .vscode/
 .DS_Store
+.env*
+.vercel/
