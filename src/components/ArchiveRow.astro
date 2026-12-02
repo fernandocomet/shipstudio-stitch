@@ -1,0 +1,47 @@
+---
+// Fila del índice del archivo. Desktop: 12 columnas · tablet: 8 · mobile: tarjeta.
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  record: CollectionEntry<'archive'>;
+  bucket: string;
+}
+const { record, bucket } = Astro.props;
+const r = record.data;
+const href = r.work ? `/work/${r.work}` : undefined;
+const search = [record.id, r.year, r.title, r.commissioner, r.discipline, r.medium].join(' ').toLowerCase();
+---
+
+<li data-record data-bucket={bucket} data-search={search} class="border-b border-line">
+  <!-- Mobile -->
+  <div class="flex flex-col gap-xs border border-line bg-surface p-md md:hidden">
+    <p class="tnum flex items-center justify-between gap-md text-label-micro uppercase">
+      <span class="font-bold text-signal-ink">#{record.id}</span>
+      <span class="truncate text-meta">{r.year} / {r.discipline}</span>
+    </p>
+    <h3 class="text-headline-sm text-ink">{r.title}</h3>
+    <div class="flex items-end justify-between gap-md">
+      <p class="min-w-0 text-body-sm text-meta">{r.commissioner} — {r.medium}</p>
+      {href && <a href={href} class="shrink-0 text-label-micro font-bold text-signal-ink uppercase">Case study →</a>}
+    </div>
+  </div>
+  <!-- Tablet / desktop -->
+  <div class="tnum hidden items-center gap-gutter px-margin py-md transition-colors duration-100 hover:bg-row-hover md:grid md:grid-cols-8 lg:grid-cols-12">
+    <span class="col-span-1 text-label-tabular font-bold text-signal-ink">#{record.id}</span>
+    <span class="col-span-1 text-label-tabular text-meta">{r.year}</span>
+    <span class="col-span-3 flex items-center gap-sm lg:col-span-4">
+      <span class="size-1.5 shrink-0 bg-signal" aria-hidden="true"></span>
+      <span class="text-headline-sm text-ink uppercase">{r.title}</span>
+    </span>
+    <span class="col-span-2 text-label-tabular text-bone uppercase">{r.commissioner}</span>
+    <span class="col-span-2 hidden text-label-micro font-bold text-ink uppercase lg:block">{r.discipline}</span>
+    <span class="col-span-1 hidden text-label-micro text-meta uppercase lg:block">{r.medium}</span>
+    <span class="col-span-1 text-right text-label-micro uppercase">
+      {href ? (
+        <a href={href} class="font-bold whitespace-nowrap text-ink transition-colors hover:text-signal-ink">Case study →</a>
+      ) : (
+        <span class="text-meta">Archived</span>
+      )}
+    </span>
+  </div>
+</li>

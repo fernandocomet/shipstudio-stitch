@@ -1,0 +1,64 @@
+---
+// Pieza destacada a ancho completo: lámina + análisis técnico.
+import { Image } from 'astro:assets';
+import type { Work } from '../../lib/works';
+interface Props { work: Work }
+const { work } = Astro.props;
+const f = work.data.caseStudy!.feature!;
+---
+
+<section id="specimens" aria-labelledby="feature-title" class="border-b border-line bg-canvas">
+  <div class="frame flex flex-wrap items-end justify-between gap-lg border-b border-line py-xl">
+    <div>
+      <p class="mb-xs text-label-tabular text-signal-ink uppercase">{f.label}</p>
+      <h2 id="feature-title" class="text-headline-xl text-ink uppercase">{f.title}</h2>
+      <p class="mt-xs max-w-[42rem] text-body-md text-bone">{f.text}</p>
+    </div>
+    {f.chips.length > 0 && (
+      <dl class="flex flex-wrap items-center gap-md">
+        {f.chips.map((c) => (
+          <div class="border border-line-strong bg-surface-2 px-md py-sm md:text-right">
+            <dt class="text-label-micro text-meta uppercase">{c.label}</dt>
+            <dd class:list={['tnum text-label-tabular font-bold uppercase', c.accent ? 'text-signal-ink' : 'text-ink']}>{c.value}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
+  </div>
+  <div class="bg-surface p-margin">
+    <div class="grid items-center gap-xl lg:grid-cols-12 lg:gap-gutter">
+      <figure class="border border-line bg-canvas p-md lg:col-span-7">
+        <Image src={f.image} alt={f.alt} class="h-auto w-full grayscale contrast-125" loading="lazy" />
+        <figcaption class="tnum flex items-center justify-between gap-md border-t border-line pt-md text-label-micro text-meta uppercase">
+          <span>{f.caption}</span><span class="shrink-0 font-bold text-signal-ink">{f.code}</span>
+        </figcaption>
+      </figure>
+      <div class="flex flex-col gap-xl lg:col-span-5">
+        {f.specs.map((s) => (
+          <div class="flex flex-col gap-md">
+            <div class="border-b border-line pb-sm">
+              <p class="text-label-tabular font-bold text-signal-ink uppercase">{s.label}</p>
+              <h3 class="mt-xs text-headline-sm font-bold text-ink uppercase">{s.title}</h3>
+            </div>
+            <p class="text-body-md text-bone">{s.text}</p>
+            {s.stats.length > 0 && (
+              <dl class="grid grid-cols-2 gap-md border border-line-strong bg-surface-2 p-md">
+                {s.stats.map((st) => (
+                  <div>
+                    <dt class="text-label-micro text-meta uppercase">{st.label}</dt>
+                    <dd class:list={['tnum text-headline-sm font-bold uppercase', st.accent ? 'text-signal-ink' : 'text-ink']}>{st.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {s.reference && (
+              <p class="flex flex-wrap items-center justify-between gap-sm border border-line-strong bg-surface-2 p-md text-label-tabular uppercase">
+                <span class="text-meta">{s.reference.label}</span><span class="font-bold text-ink">{s.reference.value}</span>
+              </p>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

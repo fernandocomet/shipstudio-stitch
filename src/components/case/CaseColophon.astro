@@ -1,0 +1,16 @@
+---
+interface Props { items: { label: string; title?: string; text: string }[] }
+const { items } = Astro.props;
+---
+
+<section aria-label="Colophon" class="border-b border-line bg-canvas">
+  <div class="frame grid gap-xl py-xl md:grid-cols-2 md:gap-gutter lg:grid-cols-4">
+    {items.map((c, i) => (
+      <div class="border-l border-line pl-md">
+        <p class:list={['tnum mb-sm text-label-micro font-bold uppercase', i === 0 ? 'text-signal-ink' : 'text-meta']}>{c.label}</p>
+        {c.title && <h3 class="text-headline-sm text-ink uppercase">{c.title}</h3>}
+        <p class="mt-sm text-body-sm text-meta">{c.text}</p>
+      </div>
+    ))}
+  </div>
+</section>

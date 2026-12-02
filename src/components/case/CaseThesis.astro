@@ -1,0 +1,75 @@
+---
+// Cita destacada + narrativa (dos columnas en desktop).
+import type { Work } from '../../lib/works';
+interface Props { work: Work }
+const { work } = Astro.props;
+const { thesis, narrative } = work.data.caseStudy!;
+const longQuote = (thesis?.quote.length ?? 0) > 120;
+const quoteCols = !narrative ? 'lg:col-span-12' : longQuote ? 'lg:col-span-6' : 'lg:col-span-7';
+const narrativeCols = !thesis ? 'lg:col-span-12' : longQuote ? 'lg:col-span-6' : 'lg:col-span-5';
+---
+
+<section class="border-b border-line bg-canvas">
+  <div class="grid lg:grid-cols-12">
+    {thesis && (
+      <figure class:list={['flex flex-col justify-between border-b border-line bg-surface p-margin py-xl lg:border-r lg:border-b-0', quoteCols]}>
+        <div>
+          <p class="mb-lg flex flex-wrap items-center gap-xs text-label-tabular text-signal-ink uppercase lg:mb-xl">
+            <span>{thesis.label}</span>
+            {thesis.labelNote && (<><span class="text-line-strong" aria-hidden="true">—</span><span class="text-meta">{thesis.labelNote}</span></>)}
+          </p>
+          <blockquote class:list={['font-bold text-ink', longQuote ? 'text-headline-lg' : 'text-headline-xl uppercase']}>
+            <p>“{thesis.quote}{thesis.highlight && <> <span class="text-signal-ink">{thesis.highlight}</span></>}”</p>
+          </blockquote>
+        </div>
+        <figcaption class="mt-xl flex items-end justify-between gap-md border-t border-line pt-lg lg:mt-2xl">
+          <span>
+            <span class="block text-headline-sm font-bold text-ink uppercase">{thesis.author}</span>
+            <span class="text-label-micro text-meta uppercase">{thesis.role}</span>
+          </span>
+          {thesis.mark && <span class="tnum hidden text-headline-lg font-black text-line-strong md:block" aria-hidden="true">{thesis.mark}</span>}
+        </figcaption>
+      </figure>
+    )}
+
+    {narrative && (
+      <div class:list={['flex flex-col justify-between p-margin py-xl', narrativeCols]}>
+        <div>
+          <p class="mb-lg flex items-center justify-between text-label-tabular text-meta uppercase lg:mb-xl">
+            <span>{narrative.label}</span>{narrative.code && <span>{narrative.code}</span>}
+          </p>
+          <h2 class:list={['mb-lg text-ink uppercase', thesis && !longQuote ? 'text-headline-md' : 'text-headline-lg']}>{narrative.title}</h2>
+          {narrative.paragraphs.map((p) => <p class="mb-md text-body-md text-bone">{p}</p>)}
+          {narrative.columns.length > 0 && (
+            <div class:list={['grid gap-xl', narrative.columns.length > 2 ? 'sm:grid-cols-2 xl:grid-cols-3' : 'sm:grid-cols-2']}>
+              {narrative.columns.map((c) => (
+                <div>
+                  <p class="mb-xs text-label-micro font-bold text-signal-ink uppercase">{c.label}</p>
+                  <p class="text-body-md text-bone">{c.text}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        {narrative.stats.length > 0 && (
+          <dl class="mt-xl grid grid-cols-3 gap-sm border-t border-line pt-lg lg:mt-2xl">
+            {narrative.stats.map((s) => (
+              <div class="flex flex-col-reverse justify-end gap-xs border border-line bg-surface-2 p-sm md:border-0 md:bg-transparent md:p-0">
+                <dt class="text-label-micro text-meta uppercase">{s.label}</dt>
+                <dd class:list={['tnum text-headline-lg leading-none font-bold', s.accent ? 'text-signal-ink' : 'text-ink']}>{s.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {narrative.directive && (
+          <aside class="mt-xl border border-line-strong bg-surface-2 p-md">
+            <p class="mb-sm flex items-center gap-xs text-label-micro font-bold text-ink uppercase">
+              <span class="size-1.5 bg-signal" aria-hidden="true"></span>{narrative.directive.label}
+            </p>
+            <p class="text-body-sm text-bone italic">{narrative.directive.text}</p>
+          </aside>
+        )}
+      </div>
+    )}
+  </div>
+</section>

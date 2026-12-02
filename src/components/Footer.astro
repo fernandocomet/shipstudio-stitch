@@ -1,0 +1,24 @@
+---
+import { site } from '../config/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-line bg-canvas">
+  <div class="frame flex min-h-14 items-center justify-between gap-lg py-md text-label-micro text-meta uppercase">
+    <div class="flex items-center gap-lg">
+      <span class="tnum font-semibold text-ink">© {year} {site.name}</span>
+      <span class="hidden border-l border-line pl-lg md:inline">Set in Inter</span>
+    </div>
+    <div class="flex items-center gap-lg">
+      <!-- Mobile: ciudades (como en selected_works_mobile) -->
+      <span class="md:hidden">{site.cities}</span>
+      <span class="tnum hidden border-r border-line pr-lg lg:inline">
+        Grid system: 12-col / 2.0rem gutter
+      </span>
+      <a href="#top" class="hidden items-center gap-xs text-ink transition-colors hover:text-signal-ink md:flex">
+        Top <span aria-hidden="true">↑</span>
+      </a>
+    </div>
+  </div>
+</footer>

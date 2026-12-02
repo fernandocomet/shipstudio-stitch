@@ -1,0 +1,40 @@
+---
+// Navegación anterior / siguiente entre case studies (si no hay, vuelve al índice).
+import { workHref, categoryLabels, type Work } from '../../lib/works';
+interface Props { prev?: Work; next?: Work }
+const { prev, next } = Astro.props;
+const cards = [
+  { dir: 'prev' as const, work: prev },
+  { dir: 'next' as const, work: next },
+];
+---
+
+<nav aria-label="More case studies" class="grid grid-cols-2 divide-x divide-line bg-canvas">
+  {cards.map(({ dir, work }) => {
+    const isPrev = dir === 'prev';
+    const label = isPrev ? '← Previous case study' : 'Next case study →';
+    const href = work ? workHref(work) : '/';
+    return (
+      <a href={href} rel={work ? dir : undefined} class:list={['group flex flex-col justify-between gap-lg p-margin transition-colors duration-100 hover:bg-row-hover md:py-xl', !isPrev && 'text-right md:text-left']}>
+        <p class="tnum flex items-center justify-between gap-md text-label-tabular font-bold text-signal-ink uppercase">
+          <span class:list={['w-full md:w-auto', !isPrev && 'md:w-auto']}>{label}</span>
+          {work?.data.caseStudy && <span class="hidden text-label-micro font-normal text-meta md:inline">#{work.data.caseStudy.number}</span>}
+        </p>
+        <div>
+          <span class="block text-headline-sm text-ink uppercase transition-colors group-hover:text-bone md:text-headline-lg">
+            {work ? work.data.title : 'All works'}
+          </span>
+          <p class="mt-xs hidden text-body-md text-bone md:block">
+            {work ? work.data.subtitle : 'Back to the studio index of selected works.'}
+          </p>
+        </div>
+        <p class="hidden items-center justify-between border-t border-line pt-md text-label-micro text-meta uppercase md:flex">
+          <span>{work ? `${categoryLabels[work.data.category]} / ${work.data.discipline}` : 'Index / 01 Works'}</span>
+          <span class:list={['font-bold text-signal-ink transition-transform duration-100', isPrev ? 'group-hover:-translate-x-1' : 'group-hover:translate-x-1']}>
+            {isPrev ? '← Read dossier' : 'Read dossier →'}
+          </span>
+        </p>
+      </a>
+    );
+  })}
+</nav>

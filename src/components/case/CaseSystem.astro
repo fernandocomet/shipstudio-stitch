@@ -1,0 +1,53 @@
+---
+// Sistema: módulos opcionales + tabla de parámetros (apilada en mobile).
+import type { Work } from '../../lib/works';
+interface Props { work: Work }
+const { work } = Astro.props;
+const s = work.data.caseStudy!.system!;
+const spans = ['md:col-span-2', 'md:col-span-3', 'md:col-span-4', 'md:col-span-3 md:text-right'];
+---
+
+<section aria-labelledby="system-title" class="border-b border-line bg-surface">
+  <div class="p-margin md:py-xl">
+    <div class="mb-xl flex flex-col justify-between gap-md border-b border-line pb-lg md:flex-row md:items-end">
+      <div>
+        <p class="mb-xs text-label-tabular font-bold text-signal-ink uppercase">{s.label}</p>
+        <h2 id="system-title" class="text-headline-lg text-ink uppercase">{s.title}</h2>
+      </div>
+      <p class="max-w-[28rem] text-body-md text-meta">{s.text}</p>
+    </div>
+
+    {s.modules.length > 0 && (
+      <ol class="mb-xl grid gap-md md:grid-cols-2 lg:grid-cols-4">
+        {s.modules.map((m) => (
+          <li class="flex flex-col justify-between gap-lg border border-line bg-canvas p-lg">
+            <p class="tnum flex items-center justify-between text-label-micro uppercase">
+              <span class="font-bold text-signal-ink">{m.code}</span><span class="text-meta">{m.zone}</span>
+            </p>
+            <div>
+              <h3 class="text-headline-sm text-ink uppercase">{m.title}</h3>
+              <p class="mt-xs text-body-sm text-meta">{m.text}</p>
+            </div>
+            <p class="tnum flex items-center justify-between border-t border-line pt-sm text-label-micro uppercase">
+              <span class="text-meta">{m.range}</span><span class="text-signal-ink">{m.status}</span>
+            </p>
+          </li>
+        ))}
+      </ol>
+    )}
+
+    <div role="table" aria-label={s.title} class="divide-y divide-line border border-line bg-canvas">
+      <div role="row" class="hidden grid-cols-12 gap-md bg-surface-2 p-md text-label-tabular text-meta uppercase md:grid">
+        {s.columns.map((c, i) => <span role="columnheader" class={spans[i]}>{c}</span>)}
+      </div>
+      {s.rows.map((row) => (
+        <div role="row" class="grid gap-xs p-md transition-colors duration-100 hover:bg-row-hover md:grid-cols-12 md:items-center md:gap-md">
+          <span role="rowheader" class="text-headline-sm text-ink md:col-span-2">{row[0]}</span>
+          <span role="cell" class="tnum text-label-tabular font-bold text-signal-ink uppercase md:col-span-3">{row[1]}</span>
+          <span role="cell" class="text-body-md text-bone md:col-span-4">{row[2]}</span>
+          <span role="cell" class="text-label-micro text-meta uppercase md:col-span-3 md:text-right">{row[3]}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

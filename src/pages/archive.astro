@@ -1,0 +1,237 @@
+---
+// /archive — Desktop: archive_contact_directory · Mobile: archive_contact_mobile.
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import SectionLabel from '../components/SectionLabel.astro';
+import ArchiveRow from '../components/ArchiveRow.astro';
+import ArtImage from '../components/ArtImage.astro';
+import InquiryForm from '../components/InquiryForm.astro';
+import CaseColophon from '../components/case/CaseColophon.astro';
+import { archive } from '../data/archive';
+import { site } from '../config/site';
+import { pad } from '../lib/works';
+
+const { hero, plates, inquiry, colophon, historicBefore } = archive;
+
+const records = (await getCollection('archive')).sort((a, b) => b.data.year - a.data.year || Number(b.id) - Number(a.id));
+const bucketOf = (year: number) => (year >= historicBefore ? String(year) : 'historic');
+const years = [...new Set(records.map((r) => r.data.year).filter((y) => y >= historicBefore))].sort((a, b) => b - a);
+const filters = [
+  { value: 'all', label: 'All', count: records.length },
+  ...years.map((y) => ({ value: String(y), label: String(y), count: records.filter((r) => r.data.year === y).length })),
+  { value: 'historic', label: `${hero.since}—${historicBefore - 1}`, count: records.filter((r) => r.data.year < historicBefore).length },
+].filter((f) => f.count > 0);
+const range = `${hero.since}—${Math.max(...records.map((r) => r.data.year))}`;
+---
+
+<Layout title="Archive & Contact" description={hero.text}>
+  <!-- ================= Hero + terminal ================= -->
+  <section aria-labelledby="archive-title" class="border-b border-line bg-canvas">
+    <div class="frame pt-lg pb-lg md:pt-xl md:pb-xl">
+      <div class="tnum mb-lg hidden flex-wrap items-center justify-between gap-md text-label-micro uppercase md:flex">
+        <p class="text-ink"><span class="font-bold text-signal-ink">/03</span> {hero.label.replace('/03 ', '')}</p>
+        <p class="flex items-center gap-lg text-meta">
+          <span>{hero.code}</span>
+          <span class="flex items-center gap-xs border border-signal px-sm py-xs text-signal-ink">
+            <span class="size-1.5 bg-signal" aria-hidden="true"></span>[{records.length} recorded artifacts]
+          </span>
+        </p>
+      </div>
+
+      <div class="grid-system items-end gap-y-md">
+        <h1 id="archive-title" class="tnum col-span-full flex flex-wrap items-baseline gap-x-md text-display-hero text-ink uppercase lg:col-span-8">
+          Archive <span class="text-headline-lg font-normal tracking-normal text-bone">{range}</span>
+        </h1>
+        <p class="col-span-full hidden text-body-md text-bone md:block lg:col-span-4">{hero.text}</p>
+      </div>
+
+      <!-- Terminal: búsqueda + cronología -->
+      <div data-archive-controls class="mt-lg grid gap-md md:mt-xl lg:grid-cols-12 lg:items-center lg:gap-gutter">
+        <label class="flex items-center gap-sm border border-line-strong bg-field px-md py-sm focus-within:border-ink lg:col-span-4">
+          <span class="text-label-micro font-bold text-signal-ink uppercase">Query:</span>
+          <input
+            data-archive-search
+            type="search"
+            placeholder="Filter by artifact / client / year…"
+            aria-label="Search the archive"
+            autocomplete="off"
+            class="min-w-0 flex-1 bg-transparent text-label-tabular text-ink uppercase placeholder:text-meta focus:outline-none"
+          />
+        </label>
+        <div class="flex min-w-0 items-center gap-sm lg:col-span-8 lg:justify-end">
+          <span class="hidden text-label-micro text-meta uppercase md:inline">Chronology:</span>
+          <div role="group" aria-label="Filter by year" class="-mx-margin flex gap-xs overflow-x-auto px-margin [scrollbar-width:none] md:mx-0 md:px-0">
+            {filters.map((f, i) => (
+              <button
+                type="button"
+                data-year-filter={f.value}
+                aria-pressed={i === 0 ? 'true' : 'false'}
+                class="tnum group flex shrink-0 items-center gap-1.5 border border-line-strong bg-surface px-sm py-xs text-label-tabular text-bone uppercase transition-colors duration-100 hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-canvas"
+              >
+                {f.label} <span class="text-meta group-aria-pressed:text-signal-ink">[{pad(f.count)}]</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Índice ================= -->
+  <section aria-labelledby="index-title" class="bg-canvas md:bg-surface">
+    <h2 id="index-title" class="sr-only">Archive index</h2>
+    <div class="hidden gap-gutter border-b border-line bg-surface-2 px-margin py-sm text-label-micro text-meta uppercase md:grid md:grid-cols-8 lg:grid-cols-12" aria-hidden="true">
+      <span class="col-span-1">ID</span>
+      <span class="col-span-1">Year</span>
+      <span class="col-span-3 lg:col-span-4">Artifact &amp; taxonomy</span>
+      <span class="col-span-2">Commissioner</span>
+      <span class="col-span-2 hidden lg:block">Discipline</span>
+      <span class="col-span-1 hidden lg:block">Medium</span>
+      <span class="col-span-1 text-right">Inspect</span>
+    </div>
+    <ul data-archive-list class="frame flex flex-col gap-sm py-md md:gap-0 md:px-0 md:py-0">
+      {records.map((r) => <ArchiveRow record={r} bucket={bucketOf(r.data.year)} />)}
+    </ul>
+    <div data-archive-empty hidden class="frame py-xl">
+      <div class="flex flex-col items-start gap-md border border-line bg-surface p-lg">
+        <p class="text-label-tabular font-bold text-ink uppercase"><span class="text-signal-ink">/</span> No matching archive records</p>
+        <p class="text-body-md text-meta">Adjust the chronology filter or the search query.</p>
+        <button type="button" data-archive-reset class="border border-line-strong px-md py-sm text-label-tabular text-ink uppercase transition-colors duration-100 hover:border-ink">Reset filters</button>
+      </div>
+    </div>
+    <div class="frame tnum flex flex-wrap items-center justify-between gap-md border-y border-line bg-canvas py-sm text-label-micro uppercase">
+      <p class="text-meta" aria-live="polite">
+        Showing <span data-archive-count>{records.length}</span> of {records.length} items
+      </p>
+      <p class="hidden items-center gap-xs text-signal-ink md:flex">
+        <span class="size-1.5 bg-signal" aria-hidden="true"></span>Index synchronized with physical archive
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= Láminas ================= -->
+  <section aria-labelledby="plates-title" class="border-b border-line bg-canvas">
+    <div class="frame py-xl">
+      <div class="mb-md flex items-center justify-between gap-md text-label-micro uppercase">
+        <h2 id="plates-title" class="flex items-center gap-sm text-label-tabular text-ink uppercase">
+          <span class="hidden text-label-micro font-bold text-signal-ink md:inline">§ {plates.index}</span>{plates.label}
+        </h2>
+        <span class="tnum text-signal-ink md:text-meta">{plates.note}</span>
+      </div>
+      <ol class="grid grid-cols-2 border-t border-l border-line lg:grid-cols-4">
+        {plates.items.map((p) => (
+          <li class="flex flex-col gap-sm border-r border-b border-line bg-surface p-sm md:p-md">
+            <div class="aspect-3/4 overflow-hidden border border-line bg-canvas">
+              <ArtImage src={p.src} alt={p.alt} class="size-full object-cover" sizes="(min-width: 75rem) 25vw, 50vw" />
+            </div>
+            <p class="tnum flex flex-wrap items-center justify-between gap-x-sm text-label-micro uppercase">
+              <span class="font-bold text-signal-ink md:text-ink">{p.figure}</span>
+              <span class="text-meta">{p.title}</span>
+            </p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- ================= Encargo ================= -->
+  <section id="inquiry" aria-labelledby="inquiry-title" class="border-b border-line">
+    <div class="grid lg:grid-cols-12">
+      <div class="flex min-w-0 flex-col gap-xl border-b border-line bg-canvas p-margin py-xl lg:col-span-5 lg:border-r lg:border-b-0 lg:py-2xl">
+        <div>
+          <SectionLabel index={inquiry.index} label={inquiry.label} />
+          <h2 id="inquiry-title" class="mt-md text-headline-xl text-ink uppercase">
+            {inquiry.title.map((l, i) => (<>{i > 0 && <br />}{l}</>))}
+          </h2>
+          <p class="mt-md text-body-md text-bone">{inquiry.text}</p>
+        </div>
+
+        <ul class="flex flex-col divide-y divide-line border-y border-line">
+          {site.emails.map((e) => (
+            <li class="flex items-end justify-between gap-md py-md">
+              <span class="min-w-0">
+                <span class="mb-xs block text-label-micro text-meta uppercase">{e.label}</span>
+                <a href={`mailto:${e.address}`} class="block text-headline-sm [overflow-wrap:anywhere] text-ink transition-colors hover:text-signal-ink">{e.address}</a>
+              </span>
+              <button type="button" data-copy={e.address} class="shrink-0 border border-line-strong px-sm py-xs text-label-micro text-ink uppercase transition-colors duration-100 hover:border-ink" aria-label={`Copy ${e.address}`}>
+                <span data-copy-label>Copy</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        <div class="grid grid-cols-2 gap-gutter">
+          {site.offices.map((o) => (
+            <address class="not-italic">
+              <span class="mb-xs block text-label-micro text-signal-ink uppercase md:text-meta">{o.label}</span>
+              <span class="text-body-sm text-bone">
+                {o.lines.map((l) => (<>{l}<br /></>))}
+                <a href={`tel:${o.phone.replace(/\s/g, '')}`} class="tnum text-ink hover:text-signal-ink">{o.phone}</a>
+              </span>
+            </address>
+          ))}
+        </div>
+
+        <dl class="tnum flex flex-col gap-sm border-t border-line pt-md text-label-micro uppercase">
+          <div class="flex justify-between gap-md">
+            <dt class="text-meta">Zürich atelier</dt>
+            <dd class="font-bold text-ink"><time data-clock data-tz={site.timeZone}>--:--</time></dd>
+          </div>
+          <div class="flex justify-between gap-md">
+            <dt class="text-meta">Public indices</dt>
+            <dd class="flex items-center gap-xs text-ink">
+              {inquiry.indices.map((x, i) => (<>{i > 0 && <span class="text-signal-ink" aria-hidden="true">/</span>}<span>{x.label}</span></>))}
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="min-w-0 bg-surface p-margin py-xl lg:col-span-7 lg:py-2xl">
+        <InquiryForm />
+      </div>
+    </div>
+  </section>
+
+  <CaseColophon items={colophon} />
+</Layout>
+
+<script>
+  // Terminal del archivo: búsqueda + cronología combinadas
+  const search = document.querySelector<HTMLInputElement>('[data-archive-search]')!;
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-year-filter]'));
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-record]'));
+  const count = document.querySelector<HTMLElement>('[data-archive-count]')!;
+  const empty = document.querySelector<HTMLElement>('[data-archive-empty]')!;
+  let year = 'all';
+
+  function apply() {
+    const q = search.value.trim().toLowerCase();
+    let shown = 0;
+    rows.forEach((row) => {
+      const ok = (year === 'all' || row.dataset.bucket === year) && (!q || row.dataset.search!.includes(q));
+      row.hidden = !ok;
+      if (ok) shown++;
+    });
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.yearFilter === year)));
+    count.textContent = String(shown);
+    empty.hidden = shown > 0;
+  }
+
+  search.addEventListener('input', apply);
+  buttons.forEach((b) => b.addEventListener('click', () => { year = b.dataset.yearFilter ?? 'all'; apply(); }));
+  document.querySelector('[data-archive-reset]')!.addEventListener('click', () => { search.value = ''; year = 'all'; apply(); search.focus(); });
+
+  // Copiar email
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const label = btn.querySelector('[data-copy-label]')!;
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy!);
+        label.textContent = 'Copied';
+      } catch {
+        label.textContent = 'Press ⌘C';
+      }
+      setTimeout(() => (label.textContent = 'Copy'), 1600);
+    });
+  });
+</script>

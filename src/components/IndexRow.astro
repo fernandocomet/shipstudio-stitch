@@ -1,0 +1,40 @@
+---
+// Fila del índice cronológico. Desktop/tablet: Index · Year · Title · Client · Discipline →
+// Mobile: año en rojo + título + disciplina, flecha a la derecha (como selected_works_mobile).
+import type { Work } from '../lib/works';
+import { pad, categoryLabels } from '../lib/works';
+
+interface Props {
+  work: Work;
+  href?: string;
+}
+const { work, href } = Astro.props;
+const { index, year, title, client, discipline, category } = work.data;
+const Tag = href ? 'a' : 'div';
+---
+
+<li data-category={category} class="border-b border-line">
+  <Tag
+    href={href}
+    class:list={['group tnum grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-md px-md py-md transition-colors duration-100 md:grid-cols-8 md:gap-gutter lg:grid-cols-12', href && 'hover:bg-row-hover']}
+  >
+    <span class="hidden text-label-tabular font-bold text-signal-ink md:col-span-1 md:block">/{pad(index)}</span>
+    <span class="text-label-tabular text-signal-ink md:col-span-1 md:text-meta lg:col-span-2">{year}</span>
+    <span class="flex min-w-0 flex-col md:col-span-4">
+      <span class="truncate text-headline-sm text-ink md:whitespace-normal md:uppercase">{title}</span>
+      <span class="truncate text-label-micro text-meta uppercase md:hidden">
+        {categoryLabels[category]} / {discipline}
+      </span>
+    </span>
+    <span class="hidden text-label-tabular text-bone uppercase md:col-span-2 md:block lg:col-span-3">{client}</span>
+    <span class:list={['flex items-center justify-end gap-sm text-label-micro text-meta uppercase lg:col-span-2', !href && 'md:hidden lg:flex']}>
+      <span class="hidden text-right lg:inline">{discipline}</span>
+      {href && (
+        <span
+          aria-hidden="true"
+          class="text-body-lg leading-none text-signal-ink transition-[color,translate] duration-100 group-hover:translate-x-1 md:text-meta md:group-hover:text-signal-ink"
+        >→</span>
+      )}
+    </span>
+  </Tag>
+</li>

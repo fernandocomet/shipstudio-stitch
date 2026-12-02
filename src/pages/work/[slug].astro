@@ -1,0 +1,48 @@
+---
+// /work/[slug] — plantilla única de case study.
+// Desktop: los dos case_study_* de design/ · Mobile: case_study_*_mobile.
+// Cada sección se pinta solo si el proyecto tiene datos para ella.
+import Layout from '../../layouts/Layout.astro';
+import CaseBand from '../../components/case/CaseBand.astro';
+import CaseHero from '../../components/case/CaseHero.astro';
+import CaseMetrics from '../../components/case/CaseMetrics.astro';
+import CaseThesis from '../../components/case/CaseThesis.astro';
+import CasePlates from '../../components/case/CasePlates.astro';
+import CaseFeature from '../../components/case/CaseFeature.astro';
+import CaseSystem from '../../components/case/CaseSystem.astro';
+import SpecimenTester from '../../components/case/SpecimenTester.astro';
+import CaseColophon from '../../components/case/CaseColophon.astro';
+import CasePager from '../../components/case/CasePager.astro';
+import { getWorks, type Work } from '../../lib/works';
+
+export async function getStaticPaths() {
+  const cases = (await getWorks()).filter((w) => w.data.caseStudy);
+  return cases.map((work, i) => ({
+    params: { slug: work.id },
+    props: { work, prev: cases[i - 1], next: cases[i + 1] },
+  }));
+}
+
+interface Props {
+  work: Work;
+  prev?: Work;
+  next?: Work;
+}
+const { work, prev, next } = Astro.props;
+const cs = work.data.caseStudy!;
+---
+
+<Layout title={`${work.data.title} — Case study #${cs.number}`} description={work.data.summary ?? cs.hero.subtitle}>
+  <article>
+    <CaseBand work={work} />
+    <CaseHero work={work} />
+    {cs.metrics.length > 0 && <CaseMetrics metrics={cs.metrics} />}
+    {(cs.thesis || cs.narrative) && <CaseThesis work={work} />}
+    {cs.plates && <CasePlates work={work} />}
+    {cs.feature && <CaseFeature work={work} />}
+    {cs.system && <CaseSystem work={work} />}
+    {cs.tester && <SpecimenTester {...cs.tester} />}
+    {cs.colophon.length > 0 && <CaseColophon items={cs.colophon} />}
+  </article>
+  <CasePager prev={prev} next={next} />
+</Layout>

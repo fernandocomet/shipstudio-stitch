@@ -1,0 +1,118 @@
+---
+// Hero: titular monumental + matriz de especificaciones.
+import type { Work } from '../../lib/works';
+import Button from '../Button.astro';
+import StudioMark from '../StudioMark.astro';
+interface Props { work: Work }
+const { work } = Astro.props;
+const cs = work.data.caseStudy!;
+const { hero, specs } = cs;
+const tones = { ink: 'text-ink', muted: 'text-meta', accent: 'text-signal-ink' };
+const wide = hero.columns.length > 0; // con columnas de tesis, el titular ocupa 8/12
+const mobileSpecs = specs?.rows.filter((r) => r.short).slice(0, 4) ?? [];
+---
+
+<section class="border-b border-line bg-surface">
+  <div class="grid lg:grid-cols-12">
+    <!-- Titular -->
+    <div class:list={['flex flex-col justify-between border-line p-margin pt-lg md:pt-margin lg:border-r lg:py-xl', wide ? 'lg:col-span-8' : 'lg:col-span-7']}>
+      <div>
+        <p class="tnum mb-lg flex items-center justify-between text-label-micro uppercase md:hidden">
+          <span class="text-signal-ink">/ Case study {cs.number}</span>
+          <span class="text-meta">{cs.period}</span>
+        </p>
+        <p class="mb-xl hidden items-center gap-md md:flex">
+          <span class="border border-line-strong bg-surface-2 px-sm py-xs text-label-tabular text-signal-ink uppercase">{hero.kicker}</span>
+          {hero.kickerNote && <span class="text-label-micro text-meta uppercase">{hero.kickerNote}</span>}
+        </p>
+        <h1 class="text-display-hero leading-[0.92] text-ink uppercase">
+          {hero.title.map((line) => <span class:list={['block', tones[line.tone]]}>{line.text}</span>)}
+        </h1>
+        <div class="mt-md max-w-[36rem] md:mt-2xl">
+          <p class="text-body-md text-bone md:text-headline-md md:text-ink">{hero.subtitle}</p>
+          {hero.lede && <p class="mt-md hidden text-body-lg text-bone md:block">{hero.lede}</p>}
+        </div>
+        {hero.columns.length > 0 && (
+          <div class="mt-xl hidden gap-xl border-t border-line pt-lg md:grid md:grid-cols-2">
+            {hero.columns.map((c) => (
+              <div>
+                <p class="text-label-micro font-bold text-signal-ink uppercase">{c.label}</p>
+                <p class="mt-sm text-body-sm text-bone">{c.text}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+      {(hero.facts.length > 0 || hero.cta) && (
+        <div class="mt-2xl hidden flex-wrap items-center justify-between gap-md border-t border-line pt-xl md:flex lg:mt-3xl">
+          <dl class="flex items-center gap-lg">
+            {hero.facts.map((f, i) => (
+              <>
+                {i > 0 && <span class="h-8 w-px bg-line-strong" aria-hidden="true"></span>}
+                <div>
+                  <dt class="text-label-micro text-meta uppercase">{f.label}</dt>
+                  <dd class:list={['tnum text-headline-sm font-bold uppercase', f.accent ? 'text-signal-ink' : 'text-ink']}>{f.value}</dd>
+                </div>
+              </>
+            ))}
+          </dl>
+          {hero.cta && <Button href={hero.cta.href} size="lg" class="px-lg">{hero.cta.label} <span aria-hidden="true">↓</span></Button>}
+        </div>
+      )}
+    </div>
+
+    <!-- Especificaciones: mobile 2×2 -->
+    {mobileSpecs.length > 0 && (
+      <dl class="grid grid-cols-2 gap-sm px-margin pb-lg md:hidden">
+        {mobileSpecs.map((r) => (
+          <div class="flex flex-col gap-xs border border-line bg-surface-2 p-md">
+            <dt class="text-label-micro text-signal-ink uppercase">{r.label}</dt>
+            <dd class="tnum text-headline-sm text-ink">{r.short}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
+
+    <!-- Especificaciones: tablet/desktop -->
+    {specs && (
+      <div class:list={['hidden flex-col justify-between border-t border-line bg-canvas md:flex lg:border-t-0', wide ? 'lg:col-span-4' : 'lg:col-span-5']}>
+        <div class="divide-y divide-line p-margin">
+          <div class="pb-lg">
+            <p class="tnum mb-xs flex items-center justify-between text-label-micro text-meta uppercase">
+              <span>{specs.label}</span><span class="text-signal-ink">{specs.code}</span>
+            </p>
+            <h2 class="text-headline-md text-ink uppercase">{specs.title}</h2>
+          </div>
+          <dl class="divide-y divide-line">
+            {specs.rows.map((r) => (
+              <div class="grid grid-cols-3 gap-md py-lg">
+                <dt class="text-label-tabular text-meta uppercase">{r.label}</dt>
+                <dd class="col-span-2">
+                  {r.value && <span class="block text-body-md font-semibold text-ink">{r.value}</span>}
+                  {r.note && <span class="mt-0.5 block text-label-micro text-bone uppercase">{r.note}</span>}
+                  {r.list && (
+                    <ul class="flex flex-col gap-xs text-body-sm text-ink">
+                      {r.list.map((li) => (
+                        <li class="flex items-baseline gap-xs">
+                          <span class="size-1.5 shrink-0 translate-y-[-1px] bg-signal" aria-hidden="true"></span>{li}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        {specs.footer && (
+          <div class="flex items-center justify-between gap-md border-t border-line bg-surface-2 px-margin py-lg">
+            <p class="flex items-center gap-sm text-label-micro text-ink uppercase">
+              <StudioMark size={20} title="" />{specs.footer.label}
+            </p>
+            <span class="tnum text-label-tabular text-meta">{specs.footer.note}</span>
+          </div>
+        )}
+      </div>
+    )}
+  </div>
+</section>

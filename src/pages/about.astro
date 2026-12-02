@@ -1,0 +1,261 @@
+---
+// /about — Desktop: about_practice_studio_profile · Mobile: about_practice_mobile.
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import Button from '../components/Button.astro';
+import StudioMark from '../components/StudioMark.astro';
+import GeometricSchema from '../components/GeometricSchema.astro';
+import { about } from '../data/about';
+import { site } from '../config/site';
+import { pad } from '../lib/works';
+
+const { hero, axioms, phases, manifesto, cv, clients, recognition, closing } = about;
+const hq = site.offices[0];
+---
+
+<Layout title="About" description={hero.subtitle}>
+  <!-- ================= Hero ================= -->
+  <section class="border-b border-line bg-surface">
+    <div class="frame flex flex-col gap-xl pt-lg pb-xl md:py-2xl lg:flex-row lg:items-start lg:justify-between">
+      <div class="lg:max-w-[52rem]">
+        <p class="tnum mb-md flex items-center justify-between text-label-micro uppercase md:hidden">
+          <span class="flex items-center gap-xs text-signal-ink"><span class="size-2 bg-signal" aria-hidden="true"></span>{site.coordinates}</span>
+          <span class="text-meta">Est. {site.founded} / CH—DE</span>
+        </p>
+        <p class="mb-md hidden items-center gap-xs text-label-micro font-bold text-ink uppercase md:flex">
+          <span class="size-2 bg-signal" aria-hidden="true"></span>{hero.label}
+        </p>
+        <h1 class="text-display-hero text-ink uppercase">
+          {hero.title.map((line, i) => (<>{i > 0 && <br />}{line}</>))}
+        </h1>
+        <p class="mt-md text-body-lg text-bone md:hidden">{hero.intro}</p>
+        <p class="mt-lg hidden max-w-[42rem] text-headline-md text-ink uppercase md:block">{hero.subtitle}</p>
+      </div>
+
+      <!-- Mobile / tablet: fotografía del estudio (solo existe en about_practice_mobile) -->
+      <figure class="relative border border-line bg-canvas lg:hidden">
+        <Image src={hero.image.src} alt={hero.image.alt} class="aspect-[2/1] w-full object-cover object-bottom grayscale" loading="eager" />
+        <figcaption class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-md bg-canvas/90 p-md text-label-micro uppercase">
+          <span><span class="block text-signal-ink">{hero.image.caption}</span><span class="text-ink">{hq.lines[0]}</span></span>
+          <span class="border border-line-strong bg-surface-2 px-sm py-xs text-ink">{hero.image.figure}</span>
+        </figcaption>
+      </figure>
+
+      <aside class="hidden flex-col gap-xl border-line md:flex lg:w-72 lg:shrink-0 lg:border-l lg:pl-xl">
+        <div>
+          <p class="mb-xs text-label-micro text-meta uppercase">Locale / Jurisdiction</p>
+          <p class="tnum text-label-tabular text-ink uppercase">{hq.lines[0]}, {hq.lines[1].replace('CH-', '')}<br />{site.coordinates}</p>
+        </div>
+        <div>
+          <p class="mb-xs text-label-micro text-meta uppercase">{hero.principle.label}</p>
+          <p class="text-body-sm text-bone">{hero.principle.text}</p>
+        </div>
+        <div class="flex items-center gap-md border-t border-line pt-md">
+          <StudioMark size={40} class="text-ink" />
+          <p class="text-label-micro text-meta uppercase">
+            {hero.edition.map((l, i) => (<>{i > 0 && <br />}{l}</>))}
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= Axiomas ================= -->
+  <section aria-labelledby="axioms-title" class="border-b border-line bg-canvas">
+    <h2 id="axioms-title" class="frame tnum flex items-center justify-between pt-lg text-label-tabular text-ink uppercase md:sr-only">
+      <span>Core axioms</span><span class="text-label-micro text-signal-ink">01 — {pad(axioms.length)}</span>
+    </h2>
+    <div class="frame grid gap-sm py-md md:grid-cols-3 md:gap-0 md:divide-x md:divide-line md:px-0 md:py-0">
+      {axioms.map((a, i) => (
+        <article class="flex flex-col justify-between gap-lg border border-line bg-surface p-md md:border-0 md:bg-transparent md:p-margin md:py-xl">
+          <div>
+            <p class="tnum mb-md flex items-center justify-between text-label-micro uppercase md:mb-xl">
+              <span class="font-bold text-signal-ink">/{pad(i + 1)}</span><span class="hidden text-meta md:inline">{a.label}</span>
+            </p>
+            <h3 class="text-headline-lg text-ink uppercase">{a.title}</h3>
+            <p class="mt-md text-body-md text-bone">{a.text}</p>
+          </div>
+          <p class="tnum hidden items-center justify-between border-t border-line pt-md text-label-micro text-meta uppercase md:flex">
+            <span>{a.footer[0]}</span><span>{a.footer[1]}</span>
+          </p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- ================= 5 fases ================= -->
+  <section aria-labelledby="phases-title" class="border-b border-line bg-surface">
+    <div class="frame flex flex-wrap items-end justify-between gap-md pt-lg pb-md md:py-xl">
+      <div>
+        <p class="mb-xs hidden text-label-micro font-bold text-signal-ink uppercase md:block">{phases.label}</p>
+        <h2 id="phases-title" class="text-label-tabular text-ink uppercase md:text-headline-lg">{phases.title}</h2>
+      </div>
+      <p class="text-label-micro text-meta uppercase"><span class="md:hidden">Swipe →</span><span class="hidden md:inline">{phases.note}</span></p>
+    </div>
+    <ol class="flex snap-x snap-mandatory scroll-px-margin gap-sm overflow-x-auto px-margin pb-lg [scrollbar-width:none] md:grid md:grid-cols-5 md:gap-gutter md:overflow-visible md:pb-xl">
+      {phases.items.map((p, i) => (
+        <li class="flex w-[78%] shrink-0 snap-start flex-col justify-between gap-lg border border-line bg-canvas p-md md:w-auto">
+          <div>
+            <p class="tnum mb-md flex items-center justify-between text-label-micro uppercase">
+              <span class="font-bold text-signal-ink">/{i + 1}/</span>
+              <span class="text-meta">{pad(i + 1)}/{pad(phases.items.length)}</span>
+            </p>
+            <h3 class="text-headline-sm text-ink uppercase">{p.title}</h3>
+            <p class="mt-sm text-body-sm text-meta">{p.text}</p>
+          </div>
+          <p class="border-t border-line pt-sm text-label-micro text-meta uppercase">Status: {p.status}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- ================= Manifiesto + esquema ================= -->
+  <section aria-label="Manifesto" class="grid border-b border-line lg:grid-cols-12">
+    <div class="flex flex-col justify-between gap-xl border-b border-line bg-canvas p-margin py-xl md:bg-surface lg:col-span-7 lg:border-r lg:border-b-0 lg:py-2xl">
+      <div>
+        <p class="mb-lg flex items-center justify-between text-label-micro uppercase">
+          <span class="text-signal-ink md:text-meta">{manifesto.label}</span>
+          <span class="text-meta md:hidden">DIN 1:√2</span>
+        </p>
+        <blockquote class="text-headline-xl text-ink uppercase">
+          <p><span class="md:hidden">“</span>{manifesto.quote}<span class="md:hidden">”</span></p>
+        </blockquote>
+        <div class="mt-xl hidden gap-xl sm:grid-cols-2 md:grid">
+          {manifesto.paragraphs.map((p) => <p class="text-body-md text-bone">{p}</p>)}
+        </div>
+      </div>
+      <!-- Mobile: proporción 1:√2 -->
+      <figure class="border border-line bg-surface p-md md:hidden">
+        <p class="tnum mb-sm flex items-center justify-between text-label-micro uppercase">
+          <span class="text-meta">Geometric ratio</span><span class="text-signal-ink">1 : 1.4142</span>
+        </p>
+        <GeometricSchema variant="ratio" class="h-36 w-full" />
+        <figcaption class="tnum mt-sm flex items-center justify-between text-label-micro uppercase">
+          <span class="text-meta">Unit square (1.0)</span><span class="text-signal-ink">Diagonal (√2)</span>
+        </figcaption>
+      </figure>
+      <p class="hidden items-center justify-between gap-md border-t border-line pt-lg text-label-micro uppercase md:flex">
+        <span class="flex items-center gap-xs font-bold text-ink"><span class="size-2 bg-signal" aria-hidden="true"></span>{manifesto.source[0]}</span>
+        <span class="text-meta">{manifesto.source[1]}</span>
+      </p>
+    </div>
+    <figure class="hidden flex-col justify-between gap-lg bg-canvas p-margin py-xl md:flex lg:col-span-5 lg:py-2xl">
+      <p class="tnum flex items-center justify-between border-b border-line pb-sm text-label-micro uppercase">
+        <span class="text-meta">{manifesto.figure.label}</span><span class="text-signal-ink">{manifesto.figure.ratio}</span>
+      </p>
+      <div class="mx-auto aspect-square w-full max-w-[28rem] border border-line bg-surface p-lg">
+        <GeometricSchema class="size-full" />
+      </div>
+      <figcaption class="border-t border-line pt-sm text-label-micro text-ink uppercase">{manifesto.figure.caption}</figcaption>
+    </figure>
+  </section>
+
+  <!-- ================= CV ================= -->
+  <section aria-labelledby="cv-title" class="border-b border-line bg-canvas md:bg-surface">
+    <div class="frame flex flex-wrap items-end justify-between gap-md pt-xl pb-md md:pb-lg">
+      <div>
+        <p class="mb-xs hidden text-label-micro font-bold text-signal-ink uppercase md:block">{cv.label}</p>
+        <h2 id="cv-title" class="text-label-tabular text-ink uppercase md:text-headline-lg">{cv.title}</h2>
+      </div>
+      <p class="tnum text-label-micro text-signal-ink uppercase md:text-meta">{cv.note}</p>
+    </div>
+    <!-- Tablet / desktop: tabla -->
+    <div class="frame hidden pb-xl md:block">
+      <table class="w-full border-collapse border-t border-line text-left">
+        <thead>
+          <tr class="border-b border-line text-label-micro text-meta uppercase">
+            <th scope="col" class="w-[14%] py-md pr-md font-normal">Period</th>
+            <th scope="col" class="w-[18%] py-md pr-md font-normal">Role</th>
+            <th scope="col" class="w-[18%] py-md pr-md font-normal">Studio / Institution</th>
+            <th scope="col" class="w-[12%] py-md pr-md font-normal">Location</th>
+            <th scope="col" class="py-md font-normal">Key contributions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          {cv.rows.map((r) => (
+            <tr class="align-top transition-colors duration-100 hover:bg-row-hover">
+              <td class="tnum py-lg pr-md text-label-tabular font-bold text-signal-ink uppercase">{r.period}</td>
+              <th scope="row" class="py-lg pr-md text-left text-headline-sm text-ink uppercase">{r.role}</th>
+              <td class="py-lg pr-md text-label-tabular text-ink uppercase">{r.studio}</td>
+              <td class="py-lg pr-md text-label-tabular text-meta uppercase">{r.location}</td>
+              <td class="py-lg text-body-sm text-bone">{r.text}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <!-- Mobile: lista -->
+    <ol class="frame flex flex-col gap-sm pb-lg md:hidden">
+      {cv.rows.map((r) => (
+        <li class="flex items-center justify-between gap-md border border-line bg-surface p-md">
+          <span class="min-w-0">
+            <span class="block text-headline-sm text-ink">{r.studio}</span>
+            <span class="text-label-micro text-meta uppercase">{r.role}</span>
+          </span>
+          <span class="tnum shrink-0 text-label-micro text-signal-ink uppercase">{r.period.replace(' — ', '—')}</span>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- ================= Clientes + reconocimientos ================= -->
+  <section aria-label="Clients and recognition" class="grid border-b border-line lg:grid-cols-2 lg:divide-x lg:divide-line">
+    <div class="bg-canvas p-margin py-lg md:bg-surface md:py-xl">
+      <div class="mb-md flex items-end justify-between gap-md md:mb-lg">
+        <div>
+          <p class="mb-xs hidden text-label-micro font-bold text-signal-ink uppercase md:block">{clients.label}</p>
+          <h2 class="text-label-tabular text-ink uppercase md:text-headline-md">{clients.title}</h2>
+        </div>
+        <p class="text-label-micro text-meta uppercase">{clients.note}</p>
+      </div>
+      <ol class="grid grid-cols-2 gap-sm md:gap-x-gutter md:gap-y-0">
+        {clients.items.map((c, i) => (
+          <li class="tnum flex flex-col gap-xs border border-line bg-surface p-md text-label-micro uppercase md:flex-row md:items-baseline md:justify-between md:border-0 md:border-b md:bg-transparent md:px-0 md:py-sm">
+            <span class="text-ink"><span class="text-signal-ink md:text-ink">{pad(i + 1)}.</span> {c.name}</span>
+            <span class="hidden text-right text-meta md:inline">{c.city}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <div class="bg-canvas p-margin py-lg md:py-xl">
+      <div class="mb-md flex items-end justify-between gap-md md:mb-lg">
+        <div>
+          <p class="mb-xs hidden text-label-micro font-bold text-signal-ink uppercase md:block">{recognition.label}</p>
+          <h2 class="text-label-tabular text-ink uppercase md:text-headline-md">{recognition.title}</h2>
+        </div>
+        <p class="tnum text-label-micro text-signal-ink uppercase md:text-meta">{recognition.note}</p>
+      </div>
+      <ol class="flex flex-col gap-sm md:gap-0 md:divide-y md:divide-line">
+        {recognition.items.map((r) => (
+          <li class="flex items-center justify-between gap-md border border-line bg-surface p-md md:border-0 md:bg-transparent md:px-0 md:py-md">
+            <span class="min-w-0">
+              <span class="block text-headline-sm text-ink md:uppercase">{r.title}</span>
+              <span class="text-label-micro text-meta uppercase md:text-body-sm md:normal-case">{r.note}</span>
+            </span>
+            <span class="tnum shrink-0 text-label-tabular font-bold text-signal-ink">{r.year}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- ================= Cierre ================= -->
+  <section aria-label="Studio statement" class="bg-surface">
+    <div class="frame flex flex-col items-start justify-between gap-xl py-xl md:flex-row md:items-end md:py-3xl">
+      <div class="max-w-[36rem]">
+        <div class="mb-lg flex items-center gap-md">
+          <StudioMark size={48} class="text-ink" />
+          <p class="text-label-micro uppercase">
+            <span class="block font-bold text-ink">{closing.name}</span>
+            <span class="text-meta">{closing.note}</span>
+          </p>
+        </div>
+        <blockquote class="text-body-lg text-bone">“{closing.quote}”</blockquote>
+      </div>
+      <div class="flex w-full flex-col gap-sm sm:w-auto sm:flex-row">
+        <Button href="/" size="lg" class="justify-center">Explore works /01</Button>
+        <Button href="/archive#inquiry" variant="ghost" size="lg" arrow class="justify-center">Initiate dialogue</Button>
+      </div>
+    </div>
+  </section>
+</Layout>

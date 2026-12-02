@@ -1,0 +1,45 @@
+---
+// Botones de DESIGN.md.
+// primary: blanco/negro → hover rojo con texto blanco, 100ms linear.
+// ghost: borde 1px #2A2A2A → hover borde blanco.
+// text: texto con slash rojo final ("INDEX / ARCHIVE /").
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = {
+  variant?: 'primary' | 'ghost' | 'text';
+  href?: string;
+  /** Flecha → al final, alineada a la derecha si block */
+  arrow?: boolean;
+  block?: boolean;
+  size?: 'md' | 'lg';
+  class?: string;
+} & Omit<HTMLAttributes<'a'> & HTMLAttributes<'button'>, 'class'>;
+
+const { variant = 'primary', href, arrow = false, block = false, size = 'md', class: className, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+
+const base = 'group/button inline-flex items-center gap-md text-label-tabular uppercase transition-colors duration-100 ease-linear';
+const variants = {
+  primary: 'bg-ink text-canvas hover:bg-signal-deep hover:text-white',
+  ghost: 'border border-line-strong text-ink hover:border-ink',
+  text: 'text-ink hover:text-bone',
+};
+const sizes = { md: 'px-md py-sm', lg: 'p-md' };
+---
+
+<Tag
+  href={href}
+  type={Tag === 'button' ? ((rest as any).type ?? 'button') : undefined}
+  class:list={[
+    base,
+    variants[variant],
+    variant !== 'text' && sizes[size],
+    block && 'w-full justify-between',
+    className,
+  ]}
+  {...rest}
+>
+  <span><slot /></span>
+  {variant === 'text' && <span class="text-signal-ink" aria-hidden="true">/</span>}
+  {arrow && variant !== 'text' && <span aria-hidden="true" class="text-body-lg leading-none">→</span>}
+</Tag>

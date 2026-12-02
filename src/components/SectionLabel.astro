@@ -1,0 +1,16 @@
+---
+// "§ 02.0 — COMPREHENSIVE LEDGER": rótulo de sección en rojo, label-micro.
+interface Props {
+  index?: string;
+  label: string;
+  mark?: string;
+  class?: string;
+}
+const { index, label, mark = '§', class: className } = Astro.props;
+---
+
+<p class:list={['tnum flex items-center gap-xs text-label-micro font-bold text-signal-ink uppercase', className]}>
+  {index && <span>{mark} {index}</span>}
+  {index && <span aria-hidden="true">—</span>}
+  <span>{label}</span>
+</p>

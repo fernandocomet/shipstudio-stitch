@@ -1,0 +1,193 @@
+---
+// Consola de espécimen: texto editable + peso, tamaño, tracking, mayúsculas y retícula.
+// Une el "test console" de Neue Kessler y la "experimentation matrix" de Timeless.
+interface Props {
+  label: string;
+  title: string;
+  text: string;
+  prefix?: string;
+  roster?: string[];
+  caption?: string;
+}
+const { label, title, text, prefix, roster = [], caption } = Astro.props;
+const weights = [
+  { value: 800, label: 'Black' },
+  { value: 700, label: 'Bold' },
+  { value: 400, label: 'Regular' },
+];
+const defaults = { weight: 700, size: 64, tracking: -3.5 };
+---
+
+<section
+  data-tester
+  data-text={text}
+  data-weight={defaults.weight}
+  data-size={defaults.size}
+  data-tracking={defaults.tracking}
+  aria-labelledby="tester-title"
+  class="border-b border-line bg-canvas"
+>
+  <div class="p-margin md:py-xl">
+    <div class="mb-lg flex flex-wrap items-center justify-between gap-md border-b border-line pb-sm">
+      <div class="flex flex-wrap items-center gap-x-md gap-y-xs">
+        <span class="text-label-tabular font-bold text-signal-ink uppercase">{label}</span>
+        <h2 id="tester-title" class="text-headline-sm font-bold text-ink uppercase">{title}</h2>
+      </div>
+      <div class="flex items-center gap-xs">
+        <button type="button" data-action="grid" aria-pressed="false" class="tester-chip">Grid</button>
+        <button type="button" data-action="case" class="tester-chip">Toggle case</button>
+        <button type="button" data-action="reset" class="tester-chip">Reset</button>
+      </div>
+    </div>
+
+    <div class="mb-md grid gap-lg border border-line-strong bg-surface-2 p-md md:grid-cols-3">
+      <fieldset>
+        <legend class="mb-xs text-label-micro text-meta uppercase">Type weight</legend>
+        <div class="flex items-center gap-xs">
+          {weights.map((w) => (
+            <button
+              type="button"
+              data-weight-btn={w.value}
+              aria-pressed={w.value === defaults.weight ? 'true' : 'false'}
+              class="border border-line-strong px-sm py-xs text-label-tabular text-bone uppercase transition-colors duration-100 hover:border-ink aria-pressed:border-signal aria-pressed:bg-signal-deep aria-pressed:text-white"
+            >{w.label}</button>
+          ))}
+        </div>
+      </fieldset>
+      <label class="block">
+        <span class="tnum mb-xs flex items-center justify-between text-label-micro text-meta uppercase">
+          Point size <output data-out="size" class="text-label-tabular text-signal-ink">{defaults.size}px</output>
+        </span>
+        <input data-input="size" type="range" min="24" max="96" step="1" value={defaults.size} class="tester-range" />
+      </label>
+      <label class="block">
+        <span class="tnum mb-xs flex items-center justify-between text-label-micro text-meta uppercase">
+          Tracking <output data-out="tracking" class="text-label-tabular text-signal-ink">{(defaults.tracking / 100).toFixed(3)}em</output>
+        </span>
+        <input data-input="tracking" type="range" min="-8" max="10" step="0.5" value={defaults.tracking} class="tester-range" />
+      </label>
+    </div>
+
+    <div class="relative overflow-hidden border border-line bg-surface p-md pt-2xl md:p-xl md:pt-2xl">
+      <div data-grid hidden aria-hidden="true" class="pointer-events-none absolute inset-0 grid grid-cols-4 gap-gutter px-md md:grid-cols-6 md:px-xl">
+        {Array.from({ length: 6 }, (_, i) => <div class:list={['h-full bg-signal/10', i >= 4 && 'hidden md:block']} />)}
+      </div>
+      <p class="absolute top-sm left-md text-label-micro text-meta uppercase md:left-xl">
+        Live buffer <span class="text-signal-ink" aria-hidden="true">/</span> click to edit
+      </p>
+      <div class="relative">
+        {prefix && <p class="text-headline-lg font-extrabold text-signal-ink uppercase">{prefix}</p>}
+        <p
+          data-canvas
+          contenteditable="plaintext-only"
+          spellcheck="false"
+          role="textbox"
+          aria-label="Specimen text"
+          class="min-h-[1lh] text-[length:min(var(--size),11vw)] text-ink uppercase outline-none focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-line-strong"
+          style={`--size:${defaults.size}px;line-height:1.05;font-weight:${defaults.weight};letter-spacing:${defaults.tracking / 100}em`}
+        >{text}</p>
+        {roster.length > 0 && (
+          <p class="mt-lg flex flex-wrap gap-x-2 text-headline-md text-ink">
+            {roster.map((n) => <span>{n} <span class="text-signal-ink" aria-hidden="true">/</span></span>)}
+          </p>
+        )}
+      </div>
+    </div>
+
+    <p class="tnum mt-xs flex flex-wrap items-center justify-between gap-sm text-label-micro text-meta uppercase">
+      <span>{caption}</span>
+      <span data-readout>{defaults.weight} / {defaults.size}px / {(defaults.tracking / 100).toFixed(3)}em</span>
+    </p>
+  </div>
+</section>
+
+<style>
+  @reference "../../styles/global.css";
+
+  .tester-chip {
+    @apply border border-line-strong bg-surface-2 px-sm py-xs text-label-micro text-ink uppercase transition-colors duration-100 hover:border-ink aria-pressed:border-signal;
+  }
+
+  /* Range sin radios: pista hairline y mando cuadrado */
+  .tester-range {
+    appearance: none;
+    width: 100%;
+    height: 1rem;
+    background: transparent;
+    cursor: pointer;
+  }
+  .tester-range::-webkit-slider-runnable-track {
+    height: 1px;
+    background: var(--color-line-strong);
+  }
+  .tester-range::-moz-range-track {
+    height: 1px;
+    background: var(--color-line-strong);
+  }
+  .tester-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-top: -0.375rem;
+    background: var(--color-signal);
+    border: 0;
+    border-radius: 0;
+  }
+  .tester-range::-moz-range-thumb {
+    width: 0.75rem;
+    height: 0.75rem;
+    background: var(--color-signal);
+    border: 0;
+    border-radius: 0;
+  }
+  .tester-range:focus-visible {
+    outline: 1px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tester]').forEach((root) => {
+    const canvas = root.querySelector<HTMLElement>('[data-canvas]')!;
+    const size = root.querySelector<HTMLInputElement>('[data-input="size"]')!;
+    const tracking = root.querySelector<HTMLInputElement>('[data-input="tracking"]')!;
+    const outSize = root.querySelector<HTMLOutputElement>('[data-out="size"]')!;
+    const outTracking = root.querySelector<HTMLOutputElement>('[data-out="tracking"]')!;
+    const readout = root.querySelector<HTMLElement>('[data-readout]')!;
+    const grid = root.querySelector<HTMLElement>('[data-grid]')!;
+    const weightBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-weight-btn]'));
+    const d = root.dataset;
+    let weight = Number(d.weight);
+    let upper = true;
+
+    function render() {
+      const px = Number(size.value);
+      const em = (Number(tracking.value) / 100).toFixed(3);
+      canvas.style.setProperty('--size', `${px}px`);
+      canvas.style.letterSpacing = `${em}em`;
+      canvas.style.fontWeight = String(weight);
+      canvas.style.textTransform = upper ? 'uppercase' : 'none';
+      outSize.value = `${px}px`;
+      outTracking.value = `${em}em`;
+      readout.textContent = `${weight} / ${px}px / ${em}em`;
+      weightBtns.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.weightBtn) === weight)));
+    }
+
+    size.addEventListener('input', render);
+    tracking.addEventListener('input', render);
+    weightBtns.forEach((b) => b.addEventListener('click', () => { weight = Number(b.dataset.weightBtn); render(); }));
+    root.querySelector('[data-action="case"]')!.addEventListener('click', () => { upper = !upper; render(); });
+    root.querySelector('[data-action="grid"]')!.addEventListener('click', (e) => {
+      grid.hidden = !grid.hidden;
+      (e.currentTarget as HTMLElement).setAttribute('aria-pressed', String(!grid.hidden));
+    });
+    root.querySelector('[data-action="reset"]')!.addEventListener('click', () => {
+      canvas.textContent = d.text ?? '';
+      size.value = d.size!;
+      tracking.value = d.tracking!;
+      weight = Number(d.weight);
+      upper = true;
+      render();
+    });
+  });
+</script>

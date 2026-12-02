@@ -1,0 +1,42 @@
+---
+// Solo en desarrollo: superpone las columnas del grid (12/8/4). Tecla "g" para alternar.
+const enabled = import.meta.env.DEV;
+---
+
+{enabled && (
+  <div
+    id="grid-overlay"
+    hidden
+    aria-hidden="true"
+    class="pointer-events-none fixed inset-0 z-[100]"
+  >
+    <div class="frame grid-system h-full">
+      {Array.from({ length: 12 }, (_, i) => (
+        <div
+          class:list={[
+            'h-full bg-signal/10 outline outline-signal/30',
+            i >= 4 && 'hidden md:block',
+            i >= 8 && 'md:hidden lg:block',
+          ]}
+        />
+      ))}
+    </div>
+  </div>
+)}
+
+{enabled && (
+  <script>
+    const overlay = document.getElementById('grid-overlay');
+    const KEY = 'grid-overlay';
+    if (overlay && localStorage.getItem(KEY) === '1') overlay.hidden = false;
+    document.addEventListener('keydown', (e) => {
+      const t = e.target as HTMLElement | null;
+      if (!overlay || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (e.key.toLowerCase() === 'g') {
+        overlay.hidden = !overlay.hidden;
+        localStorage.setItem(KEY, overlay.hidden ? '0' : '1');
+      }
+    });
+  </script>
+)}

@@ -1,0 +1,23 @@
+---
+// Cifra + label. size "lg": headline-lg (matriz numérica); "sm": label-micro en negrita (tiras de datos).
+interface Props {
+  value: string;
+  label: string;
+  accent?: boolean;
+  size?: 'lg' | 'sm';
+  class?: string;
+}
+const { value, label, accent = false, size = 'sm', class: className } = Astro.props;
+---
+
+<div class:list={['tnum flex flex-col', className]}>
+  <span
+    class:list={[
+      size === 'lg' ? 'text-headline-lg font-black' : 'text-label-micro font-bold uppercase',
+      accent ? 'text-signal-ink' : 'text-ink',
+    ]}
+  >
+    {value}
+  </span>
+  <span class="text-label-micro text-meta uppercase">{label}</span>
+</div>

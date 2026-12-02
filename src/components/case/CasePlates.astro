@@ -1,0 +1,105 @@
+---
+// Láminas. layout "pair": dos columnas (Neue Kessler) · "alternate": filas imagen/texto (Timeless).
+import type { Work } from '../../lib/works';
+import ArtImage from '../ArtImage.astro';
+interface Props { work: Work }
+const { work } = Astro.props;
+const plates = work.data.caseStudy!.plates!;
+const big = plates.layout === 'alternate';
+---
+
+<section aria-labelledby="plates-title" class="border-b border-line bg-canvas">
+  <div class:list={['frame', big ? 'border-b border-line py-xl' : 'pt-xl md:pt-margin']}>
+    <div class:list={['flex flex-wrap items-end justify-between gap-md', !big && 'border-b border-line pb-md']}>
+      <div class:list={['flex', big ? 'flex-col gap-xs' : 'items-center gap-md']}>
+        <span class="text-label-tabular font-bold text-signal-ink uppercase">{plates.index}</span>
+        <h2 id="plates-title" class:list={['text-ink uppercase', big ? 'text-headline-lg' : 'text-headline-sm font-bold']}>{plates.title}</h2>
+      </div>
+      {plates.note && <p class="tnum hidden text-label-micro text-meta uppercase md:block">{plates.note}</p>}
+    </div>
+  </div>
+
+  {plates.layout === 'pair' ? (
+    <div class:list={['grid', plates.items.length > 1 && 'lg:grid-cols-2 lg:divide-x lg:divide-line']}>
+      {plates.items.map((p) => (
+        <article class="flex flex-col justify-between p-margin">
+          <div>
+            <div class="mb-md flex items-center justify-between gap-md border-b border-line pb-sm md:mb-lg">
+              <span class="text-label-micro font-bold text-signal-ink uppercase">{p.label}</span>
+              {p.figure && <span class="tnum text-label-tabular text-bone uppercase">{p.figure}</span>}
+            </div>
+            <figure class="group relative overflow-hidden border border-line bg-surface">
+              <ArtImage src={p.image} mobileSrc={p.imageMobile} alt={p.alt} class="h-auto w-full grayscale contrast-125 transition-transform duration-300 group-hover:scale-[1.02]" />
+              {p.caption && (
+                <figcaption class="flex items-center justify-between gap-md border-t border-line bg-canvas p-md text-label-tabular text-ink uppercase md:absolute md:inset-x-0 md:bottom-0">
+                  <span>{p.caption}</span>
+                  {p.footnote && <span class="text-signal-ink">{p.footnote}</span>}
+                </figcaption>
+              )}
+            </figure>
+          </div>
+          <div class="mt-md flex flex-col gap-xs border-t border-line pt-md md:mt-xl">
+            <div class="flex flex-wrap items-center justify-between gap-x-md gap-y-xs">
+              <h3 class="text-headline-sm font-bold text-ink uppercase">{p.title}</h3>
+              {p.value && <span class="tnum text-label-tabular font-bold text-signal-ink uppercase">{p.value}</span>}
+            </div>
+            <p class="text-body-md text-bone">{p.text}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  ) : (
+    <div>
+      {plates.items.map((p, i) => (
+        <article class="grid border-b border-line last:border-b-0 lg:grid-cols-12">
+          <!-- Lámina -->
+          <div class:list={['bg-black p-margin md:p-xl lg:col-span-7', i % 2 === 0 ? 'lg:border-r lg:border-line' : 'lg:order-2']}>
+            <figure class="border border-line bg-black p-4">
+              {p.figure && (
+                <div class="tnum mb-4 flex items-center justify-between border-b border-line pb-sm text-label-micro text-meta uppercase">
+                  <span>{p.figure}</span><span class="text-signal-ink">Official specimen</span>
+                </div>
+              )}
+              <div class="aspect-[1/1.414] overflow-hidden bg-black">
+                <ArtImage src={p.image} mobileSrc={p.imageMobile} alt={p.alt} class="size-full object-cover" sizes="(min-width: 75rem) 50vw, 100vw" />
+              </div>
+              {(p.caption || p.footnote) && (
+                <figcaption class="tnum mt-4 flex items-center justify-between gap-md border-t border-line pt-sm text-label-micro text-meta uppercase">
+                  <span>{p.caption}</span><span class="text-right">{p.footnote}</span>
+                </figcaption>
+              )}
+            </figure>
+          </div>
+          <!-- Análisis -->
+          <div class:list={['flex flex-col justify-between bg-surface p-margin lg:col-span-5', i % 2 === 1 && 'lg:order-1 lg:border-r lg:border-line']}>
+            <div>
+              <p class="mb-sm text-label-micro font-bold text-signal-ink uppercase">{p.label}</p>
+              <h3 class="text-headline-md text-ink uppercase">{p.title}</h3>
+              {p.subtitle && <p class="mt-xs text-headline-sm text-bone">{p.subtitle}</p>}
+              <p class="mt-md text-body-md text-meta">{p.text}</p>
+              {p.points.length > 0 && (
+                <ol class="mt-lg flex flex-col gap-md border-t border-line pt-lg">
+                  {p.points.map((pt, j) => (
+                    <li class:list={['border-l-2 pl-md', j === 0 ? 'border-signal' : 'border-line-strong']}>
+                      <span class="block text-label-micro font-bold text-ink uppercase">{pt.label}</span>
+                      <p class="mt-xs text-body-sm text-meta">{pt.text}</p>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+            {p.pills.length > 0 && (
+              <dl class="mt-xl grid grid-cols-2 gap-sm border-t border-line pt-lg">
+                {p.pills.map((pill) => (
+                  <div class="flex flex-col gap-0.5 border border-line-strong bg-surface-2 p-sm text-label-micro uppercase">
+                    <dt class="text-meta">{pill.label}</dt><dd class="text-ink">{pill.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  )}
+</section>

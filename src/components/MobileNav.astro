@@ -1,0 +1,32 @@
+---
+import { nav, isActive } from '../config/site';
+
+const pathname = Astro.url.pathname;
+---
+
+<!-- Barra inferior fija (< md). Opaca + hairline: sin backdrop-blur (DESIGN.md) -->
+<nav
+  aria-label="Primary"
+  class="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-canvas pb-[env(safe-area-inset-bottom)] md:hidden"
+>
+  <ul class="grid h-(--mobile-nav-h) grid-cols-3">
+    {nav.map((item) => {
+      const active = isActive(item, pathname);
+      return (
+        <li class="flex">
+          <a
+            href={item.href}
+            aria-current={active ? 'page' : undefined}
+            class:list={[
+              'flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 border-t-2 transition-colors',
+              active ? 'border-signal text-ink' : 'border-transparent text-meta hover:text-ink',
+            ]}
+          >
+            <span class="tnum text-label-micro text-signal-ink">/{item.index}</span>
+            <span class:list={['text-label-tabular uppercase', active && 'font-bold']}>{item.label}</span>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+</nav>

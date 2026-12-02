@@ -1,0 +1,31 @@
+---
+// Imagen con dirección de arte: versión mobile (< md) opcional vía <picture>.
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { responsiveWidths } from '../lib/images';
+
+interface Props {
+  src: ImageMetadata;
+  mobileSrc?: ImageMetadata;
+  alt: string;
+  class?: string;
+  loading?: 'lazy' | 'eager';
+  /** Atributo sizes del srcset; por defecto, ancho completo */
+  sizes?: string;
+}
+const { src, mobileSrc, alt, class: className, loading = 'lazy', sizes = '100vw' } = Astro.props;
+const mobile = mobileSrc ? await getImage({ src: mobileSrc, format: 'webp' }) : null;
+---
+
+<picture class="contents">
+  {mobile && (
+    <source
+      media="(width < 48rem)"
+      srcset={mobile.src}
+      width={mobile.attributes.width}
+      height={mobile.attributes.height}
+      type="image/webp"
+    />
+  )}
+  <Image src={src} alt={alt} class={className} loading={loading} widths={responsiveWidths(src)} sizes={sizes} />
+</picture>

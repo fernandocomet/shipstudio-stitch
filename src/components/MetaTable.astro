@@ -1,0 +1,24 @@
+---
+// Pares clave/valor en label-micro. variant "cells": cada fila es una celda (System parameters);
+// "plain": filas sin fondo (pie de tarjeta).
+interface Item {
+  label: string;
+  value: string;
+  accent?: boolean;
+}
+interface Props {
+  items: Item[];
+  variant?: 'cells' | 'plain';
+  class?: string;
+}
+const { items, variant = 'plain', class: className } = Astro.props;
+---
+
+<dl class:list={['flex flex-col text-label-micro uppercase', variant === 'cells' ? 'gap-1' : 'gap-sm', className]}>
+  {items.map((item) => (
+    <div class:list={['tnum flex justify-between gap-md', variant === 'cells' && 'bg-surface-2 px-sm py-1']}>
+      <dt class="text-meta">{item.label}</dt>
+      <dd class:list={['text-right', item.accent ? 'font-bold text-signal-ink' : 'text-ink']}>{item.value}</dd>
+    </div>
+  ))}
+</dl>

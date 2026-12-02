@@ -1,0 +1,29 @@
+---
+// Studio Mark de Schwarz & Co.: sustituye al PNG de Stitch (no descargable).
+// Cuadrado modular 2×2 sobre una retícula de 12: un módulo macizo (S), un módulo
+// perfilado (&) y un índice rojo en la esquina (C). Usa currentColor.
+interface Props {
+  size?: number;
+  class?: string;
+  title?: string;
+}
+const { size = 40, class: className, title = 'Schwarz & Co. studio mark' } = Astro.props;
+---
+
+<svg
+  viewBox="0 0 48 48"
+  width={size}
+  height={size}
+  role="img"
+  aria-label={title}
+  class:list={['shrink-0', className]}
+  shape-rendering="crispEdges"
+>
+  <title>{title}</title>
+  <rect x="0.5" y="0.5" width="47" height="47" fill="none" stroke="currentColor" />
+  <rect x="4" y="4" width="20" height="20" fill="currentColor" />
+  <rect x="24.5" y="24.5" width="19" height="19" fill="none" stroke="currentColor" />
+  <line x1="24" y1="4" x2="24" y2="44" stroke="currentColor" />
+  <line x1="4" y1="24" x2="44" y2="24" stroke="currentColor" />
+  <rect x="38" y="38" width="6" height="6" fill="#E62B1E" />
+</svg>

@@ -1,0 +1,33 @@
+---
+// Banda superior: migas + metadatos de archivo. Desktop/tablet.
+import type { Work } from '../../lib/works';
+interface Props { work: Work }
+const { work } = Astro.props;
+const cs = work.data.caseStudy!;
+---
+
+<section aria-label="Case study context" class="hidden border-b border-line bg-canvas md:block">
+  <div class="frame tnum flex flex-wrap items-center justify-between gap-x-lg gap-y-sm py-md">
+    <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-sm text-label-tabular uppercase">
+      <a href="/" class="text-meta transition-colors hover:text-ink">/01 Works</a>
+      <span class="text-line-strong" aria-hidden="true">/</span>
+      <span class="font-bold text-signal-ink" aria-current="page">Case study #{cs.number}</span>
+      <span class="text-line-strong" aria-hidden="true">/</span>
+      <span class="text-ink">{work.data.client}</span>
+      <span class="text-line-strong" aria-hidden="true">—</span>
+      <span class="text-meta">{cs.edition}</span>
+    </nav>
+    <div class="flex flex-wrap items-center gap-lg text-label-micro text-meta uppercase">
+      {cs.docCode && (
+        <span class="flex items-center gap-xs text-bone">
+          <span class="size-2 bg-signal" aria-hidden="true"></span>{cs.docCode}
+        </span>
+      )}
+      {cs.band.length > 0 && (
+        <span class="hidden items-center gap-xs lg:flex">
+          {cs.band.map((item, i) => (<>{i > 0 && <span class="text-line-strong" aria-hidden="true">|</span>}<span>{item}</span></>))}
+        </span>
+      )}
+    </div>
+  </div>
+</section>

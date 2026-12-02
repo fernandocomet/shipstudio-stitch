@@ -1,0 +1,89 @@
+---
+// Filtros por categoría. Sin JS se ven todas las obras; con JS filtra cualquier
+// elemento [data-category] dentro de [data-filter-scope] y sincroniza ?category=.
+import { categories, categoryLabels, pad } from '../lib/works';
+import type { Category } from '../content.config';
+
+interface Props {
+  counts: Record<Category | 'all', number>;
+  class?: string;
+}
+const { counts, class: className } = Astro.props;
+const options = [
+  { value: 'all', label: 'All' },
+  ...categories.map((c) => ({ value: c, label: categoryLabels[c] })),
+] as const;
+---
+
+<div
+  class:list={[
+    'frame sticky top-(--header-h) z-40 flex items-center justify-between gap-md border-b border-line bg-canvas py-sm',
+    className,
+  ]}
+>
+  <div
+    role="group"
+    aria-label="Filter works by category"
+    class="-mx-margin flex min-w-0 items-center gap-sm overflow-x-auto px-margin py-1 [scrollbar-width:none] md:mx-0 md:gap-xs md:px-0"
+  >
+    {options.map((o, i) => (
+      <button
+        type="button"
+        data-filter={o.value}
+        aria-pressed={i === 0 ? 'true' : 'false'}
+        class="tnum group flex shrink-0 items-center gap-2 border border-line-strong bg-surface px-md py-sm text-label-tabular text-bone uppercase transition-colors duration-100 hover:border-ink hover:text-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-canvas md:py-1.5"
+      >
+        <span>{o.label}</span>
+        <span class="text-meta group-aria-pressed:font-bold group-aria-pressed:text-signal-ink">[{pad(counts[o.value])}]</span>
+      </button>
+    ))}
+  </div>
+
+  <div class="hidden shrink-0 items-center gap-lg text-label-tabular text-meta uppercase md:flex">
+    <p class="hidden items-center gap-2 lg:flex">
+      <span class="size-1.5 bg-signal" aria-hidden="true"></span>
+      Index sort: chronological
+    </p>
+    <p class="tnum flex items-center gap-1 bg-surface-2 px-2 py-1 font-bold text-ink">
+      <svg viewBox="0 0 14 14" class="size-3.5" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges">
+        <rect x="1" y="1" width="5" height="5" /><rect x="8" y="1" width="5" height="5" />
+        <rect x="1" y="8" width="5" height="5" /><rect x="8" y="8" width="5" height="5" />
+      </svg>
+      <span>Grid <span class="lg:hidden">8</span><span class="hidden lg:inline">12</span></span>
+    </p>
+  </div>
+</div>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-filter]'));
+  const scope = document.querySelector<HTMLElement>('[data-filter-scope]') ?? document.body;
+  const items = Array.from(scope.querySelectorAll<HTMLElement>('[data-category]'));
+  const valid = new Set(buttons.map((b) => b.dataset.filter));
+
+  function apply(filter: string, updateUrl = true) {
+    if (!valid.has(filter)) filter = 'all';
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
+    items.forEach((el) => {
+      el.hidden = filter !== 'all' && el.dataset.category !== filter;
+    });
+    // Contadores dependientes del filtro ("Showing N selected commissions")
+    scope.querySelectorAll<HTMLElement>('[data-visible-count]').forEach((counter) => {
+      const selector = counter.dataset.visibleCount!;
+      const n = Array.from(scope.querySelectorAll<HTMLElement>(selector)).filter((el) => !el.hidden).length;
+      counter.textContent = String(n);
+    });
+    scope.querySelectorAll<HTMLElement>('[data-empty-for]').forEach((empty) => {
+      const selector = empty.dataset.emptyFor!;
+      empty.hidden = Array.from(scope.querySelectorAll<HTMLElement>(selector)).some((el) => !el.hidden);
+    });
+    if (updateUrl) {
+      const url = new URL(location.href);
+      if (filter === 'all') url.searchParams.delete('category');
+      else url.searchParams.set('category', filter);
+      history.replaceState(null, '', url);
+    }
+  }
+
+  buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter ?? 'all')));
+  apply(new URLSearchParams(location.search).get('category') ?? 'all', false);
+</script>

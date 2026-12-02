@@ -1,0 +1,18 @@
+---
+// Banda de métricas (4 celdas con hairlines).
+interface Props { metrics: { value: string; title: string; text: string }[] }
+const { metrics } = Astro.props;
+---
+
+<section aria-label="Key figures" class="border-b border-line bg-canvas">
+  <dl class="grid grid-cols-2 md:grid-cols-4">
+    {metrics.map((m, i) => (
+      <div class:list={['flex flex-col gap-sm border-line p-md md:p-xl', i % 2 === 1 && 'border-l', i >= 2 && 'border-t md:border-t-0', i === 2 && 'md:border-l']}>
+        <span class="tnum text-label-micro text-signal-ink uppercase md:text-meta">Metric / {String(i + 1).padStart(2, '0')}</span>
+        <dd class="tnum text-headline-xl text-ink">{m.value}</dd>
+        <dt class="text-body-md text-bone md:text-headline-sm md:text-signal-ink">{m.title}</dt>
+        <p class="hidden text-body-sm text-meta md:block">{m.text}</p>
+      </div>
+    ))}
+  </dl>
+</section>

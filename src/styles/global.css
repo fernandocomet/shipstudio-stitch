@@ -1,0 +1,217 @@
+@import "tailwindcss";
+
+/* design/ es solo referencia: que Tailwind no genere CSS a partir de las clases de Stitch */
+@source not "../../design";
+@source not "../../CLAUDE.md";
+
+/*
+ * Design tokens — fuente de verdad: design/DESIGN.md (prosa + escala tipográfica).
+ * NO usar la paleta Material del tailwind.config inline de Stitch.
+ *
+ * Se vacían los namespaces por defecto de Tailwind (colores, radios, sombras,
+ * blur, fuentes) para que solo existan los valores permitidos por el sistema:
+ * una sombra o un blur copiados de Stitch no generan CSS (los radios
+ * con nombre tampoco; rounded-full es estático en Tailwind 4: no usarlo).
+ */
+@theme {
+  /* ---------- Color ---------- */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-black: #000000;
+  --color-white: #ffffff;
+
+  --color-canvas: #0a0a0a;      /* Canvas base: el vacío principal */
+  --color-surface: #111111;     /* Celda modular elevada */
+  --color-surface-2: #161616;   /* Celda modular secundaria */
+  --color-row-hover: #141414;   /* Hover de filas de índice */
+  --color-field: #0e0e0e;       /* Fondo de inputs */
+  --color-line: #242424;        /* Hairline divisor */
+  --color-line-strong: #2a2a2a; /* Borde de módulos, chips, ghost, inputs */
+  --color-ink: #ffffff;         /* Titulares, labels activos, cifras */
+  --color-bone: #e5e5e5;        /* Texto de lectura */
+  --color-meta: #8e8e93;        /* Metadatos, índices técnicos, running heads */
+  --color-signal: #e62b1e;      /* Rojo internacional: índices, slashes, estados. Nunca rellenos amplios */
+  /* Variantes por contraste (WCAG AA): #E62B1E da 4.1–4.5:1 como texto sobre los fondos oscuros */
+  --color-signal-ink: #f0402f;  /* Texto rojo: ≥ 4.7:1 sobre canvas/surface/surface-2 */
+  --color-signal-deep: #d42417; /* Fondo rojo bajo texto blanco: 5.2:1 */
+
+  /* ---------- Forma y profundidad ---------- */
+  --radius-*: initial;          /* Radio 0 en todo: no existe ningún token de radio */
+  --shadow-*: initial;
+  --shadow-hard: 2px 2px 0 0 #000000; /* Única sombra permitida (overlays) */
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --blur-*: initial;            /* Sin backdrop-blur */
+
+  /* ---------- Tipografía ---------- */
+  --font-*: initial;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /*
+   * Escala de DESIGN.md. Los niveles con pareja mobile/desktop son fluidos:
+   * interpolan linealmente entre 390px (valor mobile) y 1440px (valor desktop)
+   * para tamaño, interlineado y tracking (tracking en px = em × tamaño).
+   */
+  --text-*: initial;
+
+  --text-display-hero: clamp(3.25rem, 2.2286rem + 4.1905vw, 6rem);              /* 52 → 96 */
+  --text-display-hero--line-height: clamp(3.375rem, 2.4rem + 4vw, 6rem);       /* 54 → 96 */
+  --text-display-hero--letter-spacing: clamp(-3.84px, -0.713px - 0.2171vw, -1.56px); /* -0.03em → -0.04em */
+  --text-display-hero--font-weight: 800;
+
+  --text-headline-xl: clamp(2.375rem, 1.7714rem + 2.4762vw, 4rem);             /* 38 → 64 */
+  --text-headline-xl--line-height: clamp(2.625rem, 2.0214rem + 2.4762vw, 4.25rem); /* 42 → 68 */
+  --text-headline-xl--letter-spacing: clamp(-2.24px, -0.471px - 0.1229vw, -0.95px); /* -0.025em → -0.035em */
+  --text-headline-xl--font-weight: 700;
+
+  --text-headline-lg: clamp(1.75rem, 1.4714rem + 1.1429vw, 2.5rem);            /* 28 → 40 */
+  --text-headline-lg--line-height: clamp(2rem, 1.7214rem + 1.1429vw, 2.75rem); /* 32 → 44 */
+  --text-headline-lg--letter-spacing: clamp(-1px, -0.397px - 0.0419vw, -0.56px); /* -0.02em → -0.025em */
+  --text-headline-lg--font-weight: 700;
+
+  --text-headline-md: 1.5rem;          /* 24 */
+  --text-headline-md--line-height: 1.875rem;
+  --text-headline-md--letter-spacing: -0.015em;
+  --text-headline-md--font-weight: 600;
+
+  --text-headline-sm: 1.125rem;        /* 18 */
+  --text-headline-sm--line-height: 1.5rem;
+  --text-headline-sm--letter-spacing: -0.01em;
+  --text-headline-sm--font-weight: 600;
+
+  --text-body-lg: 1rem;                /* 16 */
+  --text-body-lg--line-height: 1.625rem;
+  --text-body-lg--letter-spacing: -0.005em;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 0.875rem;            /* 14 */
+  --text-body-md--line-height: 1.375rem;
+  --text-body-md--letter-spacing: 0em;
+  --text-body-md--font-weight: 400;
+
+  --text-body-sm: 0.75rem;             /* 12 */
+  --text-body-sm--line-height: 1.125rem;
+  --text-body-sm--letter-spacing: 0em;
+  --text-body-sm--font-weight: 400;
+
+  --text-label-tabular: 0.6875rem;     /* 11 */
+  --text-label-tabular--line-height: 0.875rem;
+  --text-label-tabular--letter-spacing: 0.08em;
+  --text-label-tabular--font-weight: 600;
+
+  --text-label-micro: 0.625rem;        /* 10 */
+  --text-label-micro--line-height: 0.75rem;
+  --text-label-micro--letter-spacing: 0.12em;
+  --text-label-micro--font-weight: 500;
+
+  /* ---------- Espaciado ---------- */
+  /* Base numérica de Tailwind (p-4 = 1rem) se mantiene; tokens de DESIGN.md con nombre.
+   * OJO: max-w-*, w-*, size-* también leen --spacing-*, así que max-w-xl = 2.5rem.
+   * Para anchos de lectura usar valores explícitos: max-w-[36rem]. */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2.5rem;
+  --spacing-2xl: 4rem;
+  --spacing-3xl: 6rem;
+  /* Responsivos (dependen del breakpoint, ver :root): px-margin, gap-gutter */
+  --spacing-margin: var(--grid-margin);
+  --spacing-gutter: var(--grid-gutter);
+
+  /* ---------- Breakpoints (grid de DESIGN.md) ---------- */
+  /* < md: mobile 4 col · md–lg: tablet 8 col · ≥ lg: desktop 12 col */
+  --breakpoint-md: 48rem;  /* 768px */
+  --breakpoint-lg: 75rem;  /* 1200px */
+  --breakpoint-xl: 90rem;  /* 1440px — ancho de referencia de las capturas */
+
+  /* ---------- Movimiento ---------- */
+  --default-transition-duration: 100ms;
+  --default-transition-timing-function: linear;
+}
+
+/* ---------- Grid 12 / 8 / 4 ---------- */
+:root {
+  --grid-cols: 4;
+  --grid-gutter: 1rem;
+  --grid-margin: 1rem;
+  --header-h: 4rem;
+  --mobile-nav-h: 4rem;
+}
+
+@media (width >= 48rem) {
+  :root {
+    --grid-cols: 8;
+    --grid-gutter: 1.5rem;
+    --grid-margin: 2rem;
+  }
+}
+
+@media (width >= 75rem) {
+  :root {
+    --grid-cols: 12;
+    --grid-gutter: 2rem;
+    --grid-margin: 3rem;
+  }
+}
+
+/* Márgenes laterales del marco (1 / 2 / 3rem) */
+@utility frame {
+  padding-inline: var(--grid-margin);
+}
+
+/* Rejilla de columnas del sistema: usar col-span-* para colocar contenido */
+@utility grid-system {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+}
+
+/* Cifras tabulares (DESIGN.md: todas las cifras, fechas, contadores) */
+@utility tnum {
+  font-feature-settings: "tnum" 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Base ---------- */
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-bone);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: var(--header-h);
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: var(--text-body-md);
+    line-height: var(--text-body-md--line-height);
+    overscroll-behavior: none;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    color: var(--color-ink);
+  }
+
+  ::selection {
+    background-color: var(--color-signal);
+    color: var(--color-white);
+  }
+
+  /* Foco: 1px blanco sólido, sin halo */
+  :focus-visible {
+    outline: 1px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0ms !important;
+      animation-duration: 0ms !important;
+    }
+  }
+}
