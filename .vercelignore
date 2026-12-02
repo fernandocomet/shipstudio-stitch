@@ -1,0 +1,9 @@
+# La CLI de Vercel no lee .gitignore: excluir lo que no debe subirse
+design/
+dist/
+.astro/
+node_modules/
+.shipstudio/
+.claude/
+.vscode/
+.DS_Store
